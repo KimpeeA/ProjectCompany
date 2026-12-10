@@ -21,7 +21,7 @@ if (!empty($slip['items'])) {
 
 $companyCode = strtoupper(trim((string)($slip['company'] ?? '')));
 $companyProfiles = [
-    'HBP' => ['logo' => 'images/HBP.png', 'name' => 'HBP'],
+    'HBP' => ['logo' => 'images/HBP.png', 'name' => 'HappyBeePackaging'],
     'CMI' => ['logo' => 'images/CMI.png', 'name' => 'CMI'],
     'BCP' => ['logo' => 'images/BCP.png', 'name' => 'BCP'],
     'HPC' => ['logo' => 'images/HPC.png', 'name' => 'HPC'],
@@ -44,15 +44,16 @@ $companyName = $companyProfile['name'];
         :root { color-scheme: light; --paper-bg:#ffffff; --paper-text:#111111; --paper-border:#111111; --paper-muted:#444444; }
         @page { size:A4; margin:10mm; }
         body { margin:0; font-family:"Times New Roman",Georgia,serif; background:#0f172a; color:var(--paper-text); }
-        .paper { position:relative; overflow:hidden; width:190mm; max-width:190mm; min-height:277mm; padding:10mm; box-sizing:border-box; margin:0 auto; background:var(--paper-bg); color:var(--paper-text); border:1px solid var(--paper-border); box-shadow:0 14px 36px rgba(0,0,0,0.10); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .paper { position:relative; overflow:hidden; width:190mm; max-width:190mm; min-height:0; padding:10mm; box-sizing:border-box; margin:0 auto; background:var(--paper-bg); color:var(--paper-text); border:1px solid var(--paper-border); box-shadow:0 14px 36px rgba(0,0,0,0.10); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
         .paper > *:not(.watermark) { position:relative; z-index:1; }
         .watermark { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:72%; max-height:60%; object-fit:contain; opacity:0.08; pointer-events:none; z-index:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-        .header { display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:10px; }
-        .brand { display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:2px; margin-top:-4px; width:100%; padding-left:0; text-align:left; justify-content:center; }
-        .brand img { height:120px; width:auto; display:block; margin:0; }
-        .brand-name { font-weight:800; font-size:20px; line-height:1.2; max-width:70%; text-align:left; }
+        .header { display:flex; flex-direction:column; margin-bottom:10px; }
+        .top-row { position:relative; display:flex; align-items:center; min-height:100px; }
+        .brand { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:14px; margin:0; text-align:left; justify-content:flex-start; }
+        .brand img { height:90px; width:auto; display:block; margin:0; }
+        .brand-name { font-weight:800; font-size:22px; line-height:1.2; text-align:left; }
         .title { text-align:center; font-size:22px; font-weight:700; margin:4px 0 20px; letter-spacing:1px; }
-        .header-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; min-width:120px; text-align:right; font-size:12px; position:absolute; right:10mm; top:10mm; font-weight:700; }
+        .header-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; min-width:120px; text-align:right; font-size:12px; position:absolute; right:0; top:0; font-weight:700; }
         .meta { display:grid; gap:8px; margin-bottom:10px; font-size:13px; }
         .meta-row { display:grid; grid-template-columns:minmax(0, 1fr) minmax(180px, 240px); gap:16px; align-items:start; }
         .meta-row .full-width { grid-column:1 / -1; }
@@ -94,14 +95,16 @@ $companyName = $companyProfile['name'];
 <div class="paper">
     <img class="watermark" src="<?= htmlspecialchars($logoFile) ?>" alt="">
     <div class="header">
-        <div class="brand">
-            <img src="<?= htmlspecialchars($logoFile) ?>" alt="<?= htmlspecialchars($companyName) ?>">
-            <div class="brand-name"><?= htmlspecialchars($companyName) ?></div>
+        <div class="top-row">
+            <div class="brand">
+                <img src="<?= htmlspecialchars($logoFile) ?>" alt="<?= htmlspecialchars($companyName) ?>">
+                <div class="brand-name"><?= htmlspecialchars($companyName) ?></div>
+            </div>
+            <div class="header-meta">
+                <div><strong>Date:</strong> <?= htmlspecialchars((string)($slip['date_sent'] ?? '')) ?></div>
+            </div>
         </div>
         <div class="title">TRANSMITTAL SLIP</div>
-        <div class="header-meta">
-            <div><strong>Date:</strong> <?= htmlspecialchars((string)($slip['date_sent'] ?? '')) ?></div>
-        </div>
     </div>
     <div class="meta">
         <div class="meta-row">

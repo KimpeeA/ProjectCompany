@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 28, 2026 at 04:30 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- Generation Time: Dec 10, 2026 at 03:53 AM
+-- Server version: 10.11.19-MariaDB
+-- PHP Version: 8.5.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -62,6 +62,7 @@ CREATE TABLE `accountability_forms` (
   `id` int(10) UNSIGNED NOT NULL,
   `form_type` varchar(100) DEFAULT NULL,
   `employee_name` varchar(200) DEFAULT NULL,
+  `employee_position` varchar(150) DEFAULT NULL,
   `department_project` varchar(200) DEFAULT NULL,
   `items` text DEFAULT NULL,
   `additional_info` text DEFAULT NULL,
@@ -77,9 +78,9 @@ CREATE TABLE `accountability_forms` (
 -- Dumping data for table `accountability_forms`
 --
 
-INSERT INTO `accountability_forms` (`id`, `form_type`, `employee_name`, `department_project`, `items`, `additional_info`, `note`, `employee_signature`, `checked_by`, `noted_by`, `created_at`, `company`) VALUES
-(7, 'New Issue', 'John Doe', 'IT', '[{\"description\":\"IT-1785115613\",\"serial\":\"N\\/A\",\"asset_tag\":\"TAG-4C2A904B\",\"issued\":\"2026-07-01\",\"returned\":\"\",\"remarks\":\"GOOD CONDITION BRAND NEW | Status: Active | Status: Active | Status: Active\"}]', 'PC SET (KEYBOARD, MOUSE)', '', 'RICKY JAMES SLAVETZY', 'CHERRY BUNDALIAN', 'MARK JAVIER', '2026-07-17 08:01:48', 'CMI'),
-(8, 'Transfer', 'John Doe', 'IT', '[{\"description\":\"IT-1785115613\",\"serial\":\"N\\/A\",\"asset_tag\":\"TAG-4C2A904B\",\"issued\":\"2026-01-07\",\"returned\":\"\",\"remarks\":\"GOOD | Status: Active | Status: Active | Status: Active\"}]', 'PC SET (MINI PC, KEYBOARD, MOUSE, MONITOR WITH MINOR ISSUE ON THE SCREEN', 'TRANSFER FROM HBP IE', 'CHERRY BUNDALIAN', 'CHERRY BUNDALIAN', 'MARK JAVIER', '2026-07-18 01:27:06', 'HBP');
+INSERT INTO `accountability_forms` (`id`, `form_type`, `employee_name`, `employee_position`, `department_project`, `items`, `additional_info`, `note`, `employee_signature`, `checked_by`, `noted_by`, `created_at`, `company`) VALUES
+(7, 'New Issue', 'John Doe', NULL, 'IT', '[{\"description\":\"IT-1785115613\",\"serial\":\"N\\/A\",\"asset_tag\":\"TAG-4C2A904B\",\"issued\":\"2026-07-01\",\"returned\":\"\",\"remarks\":\"GOOD CONDITION BRAND NEW | Status: Active | Status: Active | Status: Active\"}]', 'PC SET (KEYBOARD, MOUSE)', '', 'RICKY JAMES SLAVETZY', 'CHERRY BUNDALIAN', 'MARK JAVIER', '2026-07-17 08:01:48', 'CMI'),
+(8, 'Transfer', 'John Doe', NULL, 'IT', '[{\"description\":\"IT-1785115613\",\"serial\":\"N\\/A\",\"asset_tag\":\"TAG-4C2A904B\",\"issued\":\"2026-01-07\",\"returned\":\"\",\"remarks\":\"GOOD | Status: Active | Status: Active | Status: Active\"}]', 'PC SET (MINI PC, KEYBOARD, MOUSE, MONITOR WITH MINOR ISSUE ON THE SCREEN', 'TRANSFER FROM HBP IE', 'CHERRY BUNDALIAN', 'CHERRY BUNDALIAN', 'MARK JAVIER', '2026-07-18 01:27:06', 'HBP');
 
 -- --------------------------------------------------------
 
@@ -205,6 +206,70 @@ CREATE TABLE `requests` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `tickets`
+--
+
+CREATE TABLE `tickets` (
+  `id` int(11) NOT NULL,
+  `ticket_no` varchar(20) NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category` varchar(40) NOT NULL DEFAULT 'Other',
+  `priority` varchar(20) NOT NULL DEFAULT 'Medium',
+  `status` varchar(20) NOT NULL DEFAULT 'Open',
+  `channel` varchar(30) DEFAULT NULL,
+  `requester_name` varchar(150) NOT NULL,
+  `requester_position` varchar(150) DEFAULT NULL,
+  `requester_department` varchar(150) DEFAULT NULL,
+  `requester_company` varchar(100) DEFAULT NULL,
+  `requester_contact` varchar(100) DEFAULT NULL,
+  `asset_row_id` int(10) UNSIGNED DEFAULT NULL,
+  `asset_label` varchar(200) DEFAULT NULL,
+  `assigned_to` varchar(120) DEFAULT NULL,
+  `created_by` varchar(120) NOT NULL,
+  `resolution` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `resolved_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tickets`
+--
+
+INSERT INTO `tickets` (`id`, `ticket_no`, `title`, `description`, `category`, `priority`, `status`, `channel`, `requester_name`, `requester_position`, `requester_department`, `requester_company`, `requester_contact`, `asset_row_id`, `asset_label`, `assigned_to`, `created_by`, `resolution`, `created_at`, `updated_at`, `resolved_at`) VALUES
+(1, 'TKT-202612-0001', 'Dead System Unit', 'patay sya hindi na mabuksan', 'Software', 'High', 'On Hold', 'Walk-in', 'Hannah', 'Marketing', 'MARKETING DEPARTMENT', 'BCP', '09123456789', 210, 'MP0058', 'OJT_Ivy', 'Public form', 'k', '2026-12-10 09:26:22', '2026-12-10 10:34:57', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_updates`
+--
+
+CREATE TABLE `ticket_updates` (
+  `id` int(11) NOT NULL,
+  `ticket_id` int(11) NOT NULL,
+  `author` varchar(120) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'note',
+  `old_status` varchar(20) DEFAULT NULL,
+  `new_status` varchar(20) DEFAULT NULL,
+  `note` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ticket_updates`
+--
+
+INSERT INTO `ticket_updates` (`id`, `ticket_id`, `author`, `kind`, `old_status`, `new_status`, `note`, `created_at`) VALUES
+(1, 1, 'Public form', 'created', NULL, 'Open', 'Ticket created', '2026-12-10 09:26:22'),
+(2, 1, 'Super_IT', 'status', 'Open', 'On Hold', NULL, '2026-12-10 09:26:46'),
+(3, 1, 'Super_IT', 'assign', NULL, NULL, 'Assigned to Ivy Luz P. Torres', '2026-12-10 09:26:57'),
+(4, 1, 'Super_IT', 'note', NULL, NULL, 'k', '2026-12-10 10:34:57');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `transmittal_slips`
 --
 
@@ -248,15 +313,23 @@ CREATE TABLE `users` (
   `email` varchar(120) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` varchar(30) NOT NULL DEFAULT 'user',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `full_name` varchar(120) DEFAULT NULL,
+  `job_title` varchar(120) DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
+  `password_enc` text DEFAULT NULL,
+  `password_changed_at` datetime DEFAULT NULL,
+  `avatar_path` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `role`, `created_at`) VALUES
-(1, 'itadmin', 'itadmin@company.com', '$2y$10$N9qo8uLOickgx2ZMRZoMye/7zAHRfJiDRCvJT4RjHQcMPOGFPMhBi', 'admin', '2026-07-10 04:55:41');
+INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `role`, `created_at`, `full_name`, `job_title`, `active`, `must_change_password`, `password_enc`, `password_changed_at`, `avatar_path`) VALUES
+(2, 'Super_IT', 'superit@company.com', '$2y$12$ujfdznfpTAwkuSopIyQsKemE4VGmeeGrDmBeTe10qYPqrsiVHrvim', 'super_it', '2026-12-10 00:46:48', NULL, NULL, 1, 0, NULL, NULL, NULL),
+(3, 'OJT_Ivy', 'ivytorres435@gmail.com', '$2y$12$25F/BxTiv8TVroh0FozlK.9Cz9s9g0gbBF169Ce27c14CaTgMCx4C', 'it_staff', '2026-12-10 01:07:09', 'Ivy Luz P. Torres', 'IT-Intern', 1, 0, 'El0M+LPYGukKmZN2r59427pSII/EbkM40Fr377G0CsUvla1bPuel', '2026-12-10 09:10:06', 'uploads/avatars/u3_34d8d52cefdf.jpg');
 
 --
 -- Indexes for dumped tables
@@ -303,6 +376,24 @@ ALTER TABLE `requests`
   ADD KEY `idx_created_by` (`created_by`),
   ADD KEY `idx_request_date` (`request_date`),
   ADD KEY `idx_status` (`status`);
+
+--
+-- Indexes for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `ticket_no` (`ticket_no`),
+  ADD KEY `idx_status` (`status`),
+  ADD KEY `idx_requester` (`requester_name`),
+  ADD KEY `idx_created` (`created_at`),
+  ADD KEY `idx_assigned` (`assigned_to`);
+
+--
+-- Indexes for table `ticket_updates`
+--
+ALTER TABLE `ticket_updates`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_ticket` (`ticket_id`);
 
 --
 -- Indexes for table `transmittal_slips`
@@ -361,6 +452,18 @@ ALTER TABLE `requests`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=103;
 
 --
+-- AUTO_INCREMENT for table `tickets`
+--
+ALTER TABLE `tickets`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `ticket_updates`
+--
+ALTER TABLE `ticket_updates`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
 -- AUTO_INCREMENT for table `transmittal_slips`
 --
 ALTER TABLE `transmittal_slips`
@@ -370,7 +473,7 @@ ALTER TABLE `transmittal_slips`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Constraints for dumped tables
@@ -381,16 +484,14 @@ ALTER TABLE `users`
 --
 ALTER TABLE `accountability`
   ADD CONSTRAINT `fk_accountability_request` FOREIGN KEY (`request_id`) REFERENCES `requests` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `ticket_updates`
+--
+ALTER TABLE `ticket_updates`
+  ADD CONSTRAINT `fk_ticket_updates` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
--- Default Super IT account (runs only if it does not exist yet).
--- Replace PASTE_HASH_HERE with a bcrypt hash made by:
---   php -r "echo password_hash('YOUR_PASSWORD', PASSWORD_BCRYPT);"
-INSERT INTO `users` (`username`, `email`, `password_hash`, `role`, `active`, `must_change_password`)
-SELECT 'Super_IT', 'superit@company.com', 'PASTE_HASH_HERE', 'super_it', 1, 0
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `users` WHERE LOWER(`username`) = 'super_it');
