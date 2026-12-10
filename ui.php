@@ -86,6 +86,7 @@ tr:hover td{background:rgba(61,220,255,.04)}
 .topnav .nav-menu a{display:block;background:transparent;color:var(--text);border:0;padding:10px 12px;border-radius:10px;font-weight:700;font-size:.92rem}
 .topnav .nav-menu a:hover{background:var(--surface-2)}
 .topnav .nav-menu a small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.topnav .lang-select{width:auto;min-width:130px;padding:8px 12px;border-radius:999px}
 @media print{.topnav,.no-print{display:none!important}body{background:#fff;color:#000}}
 </style>
 <script>
@@ -115,7 +116,7 @@ document.addEventListener('submit',function(){try{sessionStorage.setItem('app_na
     <?= avatar_block() ?><small><?= $u ? ' · ' . ($u['role'] === ROLE_SUPER ? 'Super IT' : 'IT Staff') : '' ?></small>
     <?= i18n_selector() ?>
     <button type="button" class="btn ghost sm" id="themeToggle">☀️ Light</button>
-    <a class="nav" href="logout.php">Logout</a>
+    <?php if (empty($GLOBALS['ui_hide_logout'])): ?><a class="nav" href="logout.php">Logout</a><?php endif; ?>
 </div>
 <?php if ($m = get_flash('success')): ?><div class="msg ok"><?= h($m) ?></div><?php endif; ?>
 <?php if ($m = get_flash('error')): ?><div class="msg err"><?= h($m) ?></div><?php endif; ?>

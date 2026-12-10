@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/company_list.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/i18n.php';
 
@@ -1358,31 +1359,11 @@ $maintenanceAssets = array_values($maintenanceAssets);
                         </div>
                         <div>
                             <label class="field-label" for="department_project">Department / Project</label>
-                            <select class="select-field" name="department_project" id="department_project" required>
-                                <option value="">Select Department</option>
-                                <option <?= ($prefill['department_project'] === 'IT DEPARTMENT') ? 'selected' : '' ?>>IT DEPARTMENT</option>
-                                <option <?= ($prefill['department_project'] === 'HR DEPARTMENT') ? 'selected' : '' ?>>HR DEPARTMENT</option>
-                                <option <?= ($prefill['department_project'] === 'SALES DEPARTMENT') ? 'selected' : '' ?>>SALES DEPARTMENT</option>
-                                <option <?= ($prefill['department_project'] === 'MARKETING DEPARTMENT') ? 'selected' : '' ?>>MARKETING DEPARTMENT</option>
-                                <option <?= ($prefill['department_project'] === 'PURCHASING DEPARTMENT') ? 'selected' : '' ?>>PURCHASING DEPARTMENT</option>
-                                <option <?= ($prefill['department_project'] === 'ACCOUNTING DEPARTMENT') ? 'selected' : '' ?>>ACCOUNTING DEPARTMENT</option>
-                            </select>
+                            <select class="select-field" name="department_project" id="department_project" required><option value="">Select Department</option><?php foreach (ACCOUNTABILITY_DEPARTMENTS as $__d): ?><option<?= (($prefill['department_project'] ?? '') === $__d) ? ' selected' : '' ?>><?= htmlspecialchars($__d) ?></option><?php endforeach; ?></select>
                         </div>
                         <div>
                             <label class="field-label" for="company">Company</label>
-                            <select class="select-field" name="company" id="company">
-                                <option value="">Select Company</option>
-                                <option value="HBP" <?= ($prefill['company'] === 'HBP') ? 'selected' : '' ?>>HBP</option>
-                                <option value="CMI" <?= ($prefill['company'] === 'CMI') ? 'selected' : '' ?>>CMI</option>
-                                <option value="BCP" <?= ($prefill['company'] === 'BCP') ? 'selected' : '' ?>>BCP</option>
-                                <option value="HPC" <?= ($prefill['company'] === 'HPC') ? 'selected' : '' ?>>HPC</option>
-                                <option value="BBAKE" <?= ($prefill['company'] === 'BBAKE') ? 'selected' : '' ?>>BBAKE</option>
-                                <option value="JFS" <?= ($prefill['company'] === 'JFS') ? 'selected' : '' ?>>JFS</option>
-                                <option value="PC" <?= ($prefill['company'] === 'PC') ? 'selected' : '' ?>>PC</option>
-                                <option value="SC" <?= ($prefill['company'] === 'SC') ? 'selected' : '' ?>>SC</option>
-                                <option value="GC" <?= ($prefill['company'] === 'GC') ? 'selected' : '' ?>>GC</option>
-                                <option value="CMI-HASE" <?= ($prefill['company'] === 'CMI-HASE') ? 'selected' : '' ?>>CMI-HASE</option>
-                            </select>
+                            <?= company_picker_html('company', $prefill['company'] ?? '', false, 'company') ?>
                         </div>
                     </div>
                 </div>
@@ -1467,19 +1448,7 @@ $maintenanceAssets = array_values($maintenanceAssets);
                     <div class="transmittal-grid">
                         <div>
                             <label class="field-label" for="transmittal_company">Company</label>
-                            <select class="select-field" id="transmittal_company" name="company" required>
-                                <option value="">Select Company</option>
-                                <option value="HBP" <?= ($transmittalPrefill['company'] === 'HBP') ? 'selected' : '' ?>>HBP</option>
-                                <option value="CMI" <?= ($transmittalPrefill['company'] === 'CMI') ? 'selected' : '' ?>>CMI</option>
-                                <option value="BCP" <?= ($transmittalPrefill['company'] === 'BCP') ? 'selected' : '' ?>>BCP</option>
-                                <option value="HPC" <?= ($transmittalPrefill['company'] === 'HPC') ? 'selected' : '' ?>>HPC</option>
-                                <option value="BBAKE" <?= ($transmittalPrefill['company'] === 'BBAKE') ? 'selected' : '' ?>>BBAKE</option>
-                                <option value="JFS" <?= ($transmittalPrefill['company'] === 'JFS') ? 'selected' : '' ?>>JFS</option>
-                                <option value="PC" <?= ($transmittalPrefill['company'] === 'PC') ? 'selected' : '' ?>>PC</option>
-                                <option value="SC" <?= ($transmittalPrefill['company'] === 'SC') ? 'selected' : '' ?>>SC</option>
-                                <option value="GC" <?= ($transmittalPrefill['company'] === 'GC') ? 'selected' : '' ?>>GC</option>
-                                <option value="CMI-HASE" <?= ($transmittalPrefill['company'] === 'CMI-HASE') ? 'selected' : '' ?>>CMI-HASE</option>
-                            </select>
+                            <?= company_picker_html('company', $transmittalPrefill['company'] ?? '', true, 'transmittal_company') ?>
                         </div>
                         <div>
                             <label class="field-label" for="transmittal_no">Transmittal No.</label>
@@ -2251,5 +2220,6 @@ $maintenanceAssets = array_values($maintenanceAssets);
     });
 </script>
 <?php require_once __DIR__ . '/i18n.php'; echo i18n_apply(); ?>
+<?= company_picker_assets() ?>
 </body>
 </html>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/company_list.php';
 require_once __DIR__ . '/config.php';
 
 $successMessage = '';
@@ -293,32 +294,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_accountability
             </div>
             <div class="full">
                 <label for="department_project">Department / Project</label>
-                <select name="department_project" id="department_project" required>
-                    <option value="">Select Department</option>
-                    <option <?= ($prefill['department_project'] === 'IT DEPARTMENT') ? 'selected' : '' ?>>IT DEPARTMENT</option>
-                    <option <?= ($prefill['department_project'] === 'HR DEPARTMENT') ? 'selected' : '' ?>>HR DEPARTMENT</option>
-                    <option <?= ($prefill['department_project'] === 'SALES DEPARTMENT') ? 'selected' : '' ?>>SALES DEPARTMENT</option>
-                    <option <?= ($prefill['department_project'] === 'MARKETING DEPARTMENT') ? 'selected' : '' ?>>MARKETING DEPARTMENT</option>
-                    <option <?= ($prefill['department_project'] === 'PURCHASING DEPARTMENT') ? 'selected' : '' ?>>PURCHASING DEPARTMENT</option>
-                    <option <?= ($prefill['department_project'] === 'ACCOUNTING DEPARTMENT') ? 'selected' : '' ?>>ACCOUNTING DEPARTMENT</option>
-                </select>
+                <select name="department_project" id="department_project" required><option value="">Select Department</option><?php foreach (ACCOUNTABILITY_DEPARTMENTS as $__d): ?><option<?= (($prefill['department_project'] ?? '') === $__d) ? ' selected' : '' ?>><?= htmlspecialchars($__d) ?></option><?php endforeach; ?></select>
             </div>
             <div class="full">
                 <label for="company">Company</label>
-                <select name="company" id="company">
-                    <option value="">Select Company</option>
-                    <option value="HBP" <?= ($prefill['company'] === 'HBP') ? 'selected' : '' ?>>HBP</option>
-                    <option value="CMI" <?= ($prefill['company'] === 'CMI') ? 'selected' : '' ?>>CMI</option>
-                    <option value="BCP" <?= ($prefill['company'] === 'BCP') ? 'selected' : '' ?>>BCP</option>
-                    <option value="HPC" <?= ($prefill['company'] === 'HPC') ? 'selected' : '' ?>>HPC</option>
-                    <option value="BBAKE" <?= ($prefill['company'] === 'BBAKE') ? 'selected' : '' ?>>BBAKE</option>
-                    <option value="JFS" <?= ($prefill['company'] === 'JFS') ? 'selected' : '' ?>>JFS</option>
-                    <option value="PC" <?= ($prefill['company'] === 'PC') ? 'selected' : '' ?>>PC</option>
-                    <option value="SC" <?= ($prefill['company'] === 'SC') ? 'selected' : '' ?>>SC</option>
-                    <option value="GC" <?= ($prefill['company'] === 'GC') ? 'selected' : '' ?>>GC</option>
-                    <option value="CMI-HASE" <?= ($prefill['company'] === 'CMI-HASE') ? 'selected' : '' ?>>CMI-HASE</option>
-                    <option value="SPM" <?= ($prefill['company'] === 'SPM') ? 'selected' : '' ?>>SPM</option>
-                </select>
+                <?= company_picker_html('company', $prefill['company'] ?? '', false, 'company') ?>
             </div>
         </div>
 
@@ -429,5 +409,6 @@ document.getElementById('add-row-btn')?.addEventListener('click', function () {
     });
 })();
 </script>
+<?= company_picker_assets() ?>
 </body>
 </html>

@@ -85,6 +85,7 @@ if (!$me['legacy']) {
     $row = $st->fetch(PDO::FETCH_ASSOC);
 }
 
+$GLOBALS['ui_hide_logout'] = true;
 ui_head('Account settings', 'account');
 ?>
 <h1>Account settings</h1>
@@ -177,4 +178,5 @@ ui_head('Account settings', 'account');
     </div>
     <small>Account created on <?= h(substr($row['created_at'], 0, 10)) ?>.</small>
 <?php endif; ?>
+<div style="margin-top:18px"><a class="btn ghost" href="logout.php">Logout</a></div>
 <?php ui_foot();

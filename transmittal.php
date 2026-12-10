@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/company_list.php';
 require_once __DIR__ . '/config.php';
 
 $successMessage = '';
@@ -186,19 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_transmittal'])
             <div class="header-row">
                 <div>
                     <label for="company">Company</label>
-                    <select name="company" id="company" required>
-                        <option value="">Select Company</option>
-                        <option value="HBP" <?= ($prefill['company'] === 'HBP') ? 'selected' : '' ?>>HBP</option>
-                        <option value="CMI" <?= ($prefill['company'] === 'CMI') ? 'selected' : '' ?>>CMI</option>
-                        <option value="BCP" <?= ($prefill['company'] === 'BCP') ? 'selected' : '' ?>>BCP</option>
-                        <option value="HPC" <?= ($prefill['company'] === 'HPC') ? 'selected' : '' ?>>HPC</option>
-                        <option value="BBAKE" <?= ($prefill['company'] === 'BBAKE') ? 'selected' : '' ?>>BBAKE</option>
-                        <option value="JFS" <?= ($prefill['company'] === 'JFS') ? 'selected' : '' ?>>JFS</option>
-                        <option value="PC" <?= ($prefill['company'] === 'PC') ? 'selected' : '' ?>>PC</option>
-                        <option value="SC" <?= ($prefill['company'] === 'SC') ? 'selected' : '' ?>>SC</option>
-                        <option value="GC" <?= ($prefill['company'] === 'GC') ? 'selected' : '' ?>>GC</option>
-                        <option value="CMI-HASE" <?= ($prefill['company'] === 'CMI-HASE') ? 'selected' : '' ?>>CMI-HASE</option>
-                    </select>
+                    <?= company_picker_html('company', $prefill['company'] ?? '', true, 'company') ?>
                 </div>
                 <div>
                     <label for="transmittal_no">Transmittal No.</label>
@@ -275,5 +264,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_transmittal'])
         lastRow.insertAdjacentElement('afterend', clone);
     });
 </script>
+<?= company_picker_assets() ?>
 </body>
 </html>

@@ -7,7 +7,7 @@ const TICKET_STATUSES   = ['Open', 'In Progress', 'On Hold', 'Resolved', 'Closed
 const TICKET_PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 const TICKET_CATEGORIES = ['Hardware', 'Software', 'Network / Internet', 'Printer / Scanner', 'Account / Access', 'Electrical / UPS', 'Other'];
 const TICKET_CHANNELS   = ['Walk-in', 'Phone', 'Email', 'Viber', 'WhatsApp', 'Chat / Messenger'];
-const TICKET_COMPANIES  = ['HBP', 'CMI', 'BCP', 'HPC', 'BBAKE', 'JFS', 'PC', 'SC', 'GC', 'CMI-HASE', 'SPM'];
+const TICKET_COMPANIES  = ['CMI', 'HBP', 'BCP', 'SPM', 'JFS', 'JDS', 'PC', 'HPC', 'GC', 'BBAKE', 'JCD', 'LKL'];
 const TICKET_DEPARTMENTS = ['IT DEPARTMENT', 'HR DEPARTMENT', 'SALES DEPARTMENT', 'MARKETING DEPARTMENT', 'PURCHASING DEPARTMENT', 'ACCOUNTING DEPARTMENT'];
 
 function tk_db(): PDO {

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/company_list.php';
 require_once 'config.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/i18n.php';
@@ -2347,21 +2348,7 @@ $error_message = get_flash('error');
               </div>
               <div class="col-md-6">
                 <label class="form-label">Company</label>
-                <select class="form-select" name="company" required>
-                  <option value="" disabled selected hidden>Choose Company</option>
-                  <option value="HBP">HBP</option>
-                  <option value="CMI">CMI</option>
-                  <option value="BCP">BCP</option>
-                  <option value="HPC">HPC</option>
-                  <option value="BBAKE">BBAKE</option>
-                  <option value="JFS">JFS</option>
-                  <option value="PC">PC</option>
-                  <option value="SC">SC</option>
-                  <option value="GC">GC</option>
-                  <option value="CMI-HASE">CMI-HASE</option>
-                  <option value="SPM">SPM</option>
-                  <option value="JDS">JDS</option>
-                </select>
+                <?= company_picker_html('company', '', true, 'company') ?>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Date</label>
@@ -3816,6 +3803,7 @@ $error_message = get_flash('error');
 })();
 </script>
 <?php require_once __DIR__ . '/i18n.php'; echo i18n_apply(); ?>
+<?= company_picker_assets() ?>
 </body>
 </html>
 

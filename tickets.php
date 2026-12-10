@@ -59,6 +59,7 @@ $qs = function (array $over = []) use ($f) {
     return http_build_query(array_filter($q, fn($v) => $v !== '' && $v !== null));
 };
 
+$GLOBALS['ui_hide_logout'] = true;
 ui_head('Tickets', 'tickets');
 ?>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px">

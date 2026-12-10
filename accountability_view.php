@@ -23,19 +23,8 @@ if (!empty($form['items'])) {
 }
 
 $companyCode = strtoupper(trim((string)($form['company'] ?? '')));
-$companyProfiles = [
-    'HBP' => ['logo' => 'images/HBP.png', 'name' => 'HBP'],
-    'CMI' => ['logo' => 'images/CMI.png', 'name' => 'CMI'],
-    'BCP' => ['logo' => 'images/BCP.png', 'name' => 'BCP'],
-    'HPC' => ['logo' => 'images/HPC.png', 'name' => 'HPC'],
-    'BDP' => ['logo' => 'images/BDP.png', 'name' => 'BDP'],
-    'JDS' => ['logo' => 'images/JDS.png', 'name' => 'JDS'],
-    'PC' => ['logo' => 'images/PC.png', 'name' => 'PC'],
-    'GC' => ['logo' => 'images/GC.png', 'name' => 'GC'],
-    'SPM' => ['logo' => 'images/SPM.png', 'name' => "ST. PAULINA'S MARKETING, INC."],
-    'CMI-HASE' => ['logo' => 'images/CMI-HASE.png', 'name' => 'CMI-HASE'],
-];
-$companyProfile = $companyProfiles[$companyCode] ?? ['logo' => 'images/BCP.png', 'name' => ($companyCode !== '' ? $companyCode : 'BESTCHOICE PACKAGING INC.')];
+require_once __DIR__ . '/company_list.php';
+$companyProfile = $companyCode !== '' ? company_profile($companyCode) : company_profile('BCP');
 $logoFile = file_exists(__DIR__ . '/' . $companyProfile['logo']) ? $companyProfile['logo'] : (file_exists(__DIR__ . '/images/BCP_transparent.png') ? 'images/BCP_transparent.png' : 'images/BCP.png');
 $watermarkFile = file_exists(__DIR__ . '/' . $companyProfile['logo']) ? $companyProfile['logo'] : (file_exists(__DIR__ . '/images/BCP_transparent.png') ? 'images/BCP_transparent.png' : 'images/BCP.png');
 $companyName = $companyProfile['name'];

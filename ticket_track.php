@@ -11,6 +11,7 @@ if ($q !== '') {
 $flow = ['Open', 'In Progress', 'Resolved', 'Closed'];
 $counts = tk_counts();
 
+$GLOBALS['ui_hide_logout'] = true;
 ui_head('Ticket tracking', 'track');
 ?>
 <h1>Ticket tracking</h1>
