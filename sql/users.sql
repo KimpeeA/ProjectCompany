@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 10, 2026 at 03:43 AM
+-- Generation Time: Dec 12, 2026 at 08:38 AM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.5.13
 
@@ -49,7 +49,8 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `role`, `created_at`, `full_name`, `job_title`, `active`, `must_change_password`, `password_enc`, `password_changed_at`, `avatar_path`) VALUES
 (2, 'Super_IT', 'superit@company.com', '$2y$12$ujfdznfpTAwkuSopIyQsKemE4VGmeeGrDmBeTe10qYPqrsiVHrvim', 'super_it', '2026-12-10 00:46:48', NULL, NULL, 1, 0, NULL, NULL, NULL),
-(3, 'OJT_Ivy', 'ivytorres435@gmail.com', '$2y$12$25F/BxTiv8TVroh0FozlK.9Cz9s9g0gbBF169Ce27c14CaTgMCx4C', 'it_staff', '2026-12-10 01:07:09', 'Ivy Luz P. Torres', 'IT-Intern', 1, 0, 'El0M+LPYGukKmZN2r59427pSII/EbkM40Fr377G0CsUvla1bPuel', '2026-12-10 09:10:06', 'uploads/avatars/u3_34d8d52cefdf.jpg');
+(3, 'OJT_Ivy', 'ivytorres435@gmail.com', '$2y$12$25F/BxTiv8TVroh0FozlK.9Cz9s9g0gbBF169Ce27c14CaTgMCx4C', 'it_staff', '2026-12-10 01:07:09', 'Ivy Luz P. Torres', 'IT-Intern', 1, 0, 'El0M+LPYGukKmZN2r59427pSII/EbkM40Fr377G0CsUvla1bPuel', '2026-12-10 09:10:06', 'uploads/avatars/u3_34d8d52cefdf.jpg'),
+(4, 'OJT_Nathaniel', 'Nathaniel052704@gmail.com', '$2y$12$Y9gU5h1zQk1xyq/gLVdrvOFZE2i62CxJUdN5CdnXtit/s1IJi1twu', 'it_staff', '2026-12-12 06:10:02', 'Nathaniel Aron S. Ababat', 'IT-Intern', 1, 0, 'K8/prSqJOnHA9kMx1MnQNd2OPPBS9wNHmzYj7CRtWFpIiMnzH1NttFjYO24=', '2026-12-12 14:15:49', NULL);
 
 --
 -- Indexes for dumped tables
@@ -73,7 +74,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
