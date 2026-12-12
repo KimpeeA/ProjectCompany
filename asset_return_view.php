@@ -6,7 +6,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $form = null;
 if ($id > 0) {
     $pdo = pdo();
-    $stmt = $pdo->prepare('SELECT id, company, return_date, employee_name, department_project, asset_tag, serial_number, item_description, model, category, asset_condition AS `condition`, return_reason, remarks, returned_by, received_by, created_at FROM asset_return_forms WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT * FROM asset_return_forms WHERE id = :id');
     $stmt->execute([':id' => $id]);
     $form = $stmt->fetch();
 }
@@ -88,65 +88,111 @@ $companyName = $companyProfile['name'];
         <h1>ASSET RETURN FORM</h1>
         <div class="subtitle">This form records equipment returned by an employee or end user.</div>
 
+        <?php
+            $esc = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
+            $itemsArr = json_decode((string)($form['items'] ?? ''), true);
+            if (!is_array($itemsArr) || !$itemsArr) {
+                $itemsArr = !empty($form['item_description']) ? [[
+                    'description' => $form['item_description'], 'serial' => $form['serial_number'] ?? '',
+                    'asset_tag' => $form['asset_tag'] ?? '', 'condition' => $form['asset_condition'] ?? '',
+                    'issued' => '', 'remarks' => '',
+                ]] : [];
+            }
+            $reasonsArr = json_decode((string)($form['return_reasons'] ?? ''), true);
+            if (!is_array($reasonsArr)) {
+                $reasonsArr = !empty($form['return_reason']) ? array_map('trim', explode(',', (string)$form['return_reason'])) : [];
+            }
+            $allReasons = ['Project Completion', 'Asset Upgrade/Replacement', 'Routine Maintenance', 'Equipment Malfunction', 'Other'];
+            $hasOther = in_array('Other', $reasonsArr, true) || !empty($form['return_reason_other']);
+            $isOtherText = fn($r) => str_starts_with($r, 'Other');
+        ?>
         <div class="meta">
             <div class="left">
-                <div><strong>Employee:</strong> <?= htmlspecialchars((string)($form['employee_name'] ?? '')) ?></div>
-                <div><strong>Department/Project:</strong> <?= htmlspecialchars((string)($form['department_project'] ?? '')) ?></div>
+                <div><strong>Employee:</strong> <?= $esc($form['employee_name'] ?? '') ?></div>
+                <div><strong>Employee ID:</strong> <?= $esc($form['employee_id'] ?? '') ?></div>
+                <div><strong>Department/Project:</strong> <?= $esc($form['department_project'] ?? '') ?></div>
+                <div><strong>Job Title:</strong> <?= $esc($form['job_title'] ?? '') ?></div>
             </div>
             <div class="right">
-                <div><strong>Company:</strong> <?= htmlspecialchars((string)($form['company'] ?? '')) ?></div>
-                <div><strong>Date Returned:</strong> <?= htmlspecialchars((string)($form['return_date'] ?? '')) ?></div>
+                <div><strong>Company:</strong> <?= $esc($form['company'] ?? '') ?></div>
+                <div><strong>Date Returned:</strong> <?= $esc($form['return_date'] ?? '') ?></div>
+                <div><strong>Supervisor/Manager:</strong> <?= $esc($form['supervisor'] ?? '') ?></div>
             </div>
         </div>
 
         <table class="form-table">
             <thead>
                 <tr>
-                    <th style="width:24%">ITEM DESCRIPTION</th>
-                    <th style="width:16%">ASSET TAG</th>
-                    <th style="width:16%">SERIAL NUMBER</th>
-                    <th style="width:16%">MODEL</th>
-                    <th style="width:12%">CATEGORY</th>
-                    <th style="width:16%">CONDITION</th>
+                    <th style="width:26%">ITEM DESCRIPTION</th>
+                    <th style="width:18%">SERIAL NO. / ASSET TAG</th>
+                    <th style="width:14%">DATE ISSUED</th>
+                    <th style="width:14%">CONDITION</th>
+                    <th style="width:28%">REMARKS</th>
                 </tr>
             </thead>
             <tbody>
+                <?php if (!$itemsArr): ?>
+                    <tr><td colspan="5">No items recorded.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($itemsArr as $it): ?>
                 <tr>
-                    <td><?= htmlspecialchars((string)($form['item_description'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string)($form['asset_tag'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string)($form['serial_number'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string)($form['model'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string)($form['category'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string)($form['condition'] ?? '')) ?></td>
+                    <td><?= $esc($it['description'] ?? '') ?></td>
+                    <td><?= $esc($it['serial'] ?? '') ?><?= !empty($it['asset_tag']) ? '<br><small>' . $esc($it['asset_tag']) . '</small>' : '' ?></td>
+                    <td><?= $esc($it['issued'] ?? '') ?></td>
+                    <td><?= $esc($it['condition'] ?? '') ?></td>
+                    <td><?= $esc($it['remarks'] ?? '') ?></td>
                 </tr>
+                <?php endforeach; ?>
             </tbody>
         </table>
 
         <div class="notes">
             <strong>Reason for Return:</strong>
-            <div><?= nl2br(htmlspecialchars((string)($form['return_reason'] ?? ''))) ?></div>
+            <div>
+                <?php foreach ($allReasons as $r): ?>
+                    <span style="margin-right:14px;"><?= in_array($r, $reasonsArr, true) ? '☑' : '☐' ?> <?= $esc($r) ?></span>
+                <?php endforeach; ?>
+            </div>
+            <?php if (!empty($form['return_reason_other'])): ?>
+                <div style="margin-top:4px;">Other: <?= $esc($form['return_reason_other']) ?></div>
+            <?php endif; ?>
         </div>
 
         <div class="notes" style="margin-top:8px;">
             <strong>Remarks:</strong>
-            <div><?= nl2br(htmlspecialchars((string)($form['remarks'] ?? ''))) ?></div>
+            <div><?= nl2br($esc($form['remarks'] ?? '')) ?></div>
         </div>
 
         <div class="notes" style="margin-top:10px; border-top:1px solid #ddd; padding-top:8px;">
-            <strong>RETURN CERTIFICATION</strong>
-            <div style="margin-top:6px;">This form confirms the return of the listed equipment and the transfer of responsibility from the employee to the receiving department or representative. All returned items are to be verified and recorded accordingly.</div>
+            <strong>EMPLOYEE DECLARATION</strong>
+            <div style="margin-top:6px;">I confirm that the above-listed assets have been returned to the company on the stated date. The items are in the condition noted, and I have reported any issues or damages.</div>
+            <div style="margin-top:6px;"><?= !empty($form['declaration_accepted']) ? '☑' : '☐' ?> Declaration accepted</div>
         </div>
 
         <div class="sign-row">
             <div class="sign">
                 <div class="line"></div>
-                <div><strong>Returned By</strong></div>
-                <div class="small"><?= htmlspecialchars((string)($form['returned_by'] ?? '')) ?></div>
+                <div><strong>Employee Signature</strong></div>
+                <div class="small"><?= $esc($form['employee_signature'] ?? $form['returned_by'] ?? '') ?></div>
+                <div class="small">Date: <?= $esc($form['return_date'] ?? '') ?></div>
             </div>
+        </div>
+
+        <div class="notes" style="margin-top:14px; border-top:1px solid #ddd; padding-top:8px;">
+            <strong>FOR ADMIN / IT / ASSET DEPARTMENT USE ONLY</strong>
+        </div>
+        <div class="sign-row">
             <div class="sign">
                 <div class="line"></div>
                 <div><strong>Received By</strong></div>
-                <div class="small"><?= htmlspecialchars((string)($form['received_by'] ?? '')) ?></div>
+                <div class="small"><?= $esc($form['received_by'] ?? '') ?></div>
+                <div class="small"><?= $esc($form['receiver_designation'] ?? '') ?></div>
+            </div>
+            <div class="sign">
+                <div class="line"></div>
+                <div><strong>Department</strong></div>
+                <div class="small"><?= $esc($form['receiver_department'] ?? '') ?></div>
+                <div class="small">Date received: <?= $esc($form['date_received'] ?? '') ?></div>
             </div>
         </div>
     </div>

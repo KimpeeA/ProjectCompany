@@ -2112,7 +2112,7 @@ $error_message = get_flash('error');
       <aside class="sidebar-navigation" data-active="dashboard" id="sidebarNavigation">
         <div class="brand-box">
           <div class="brand-avatar">
-            <img src="img/BCP.png" alt="BCP Logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;" />
+            <img src="images/BCP.png" alt="BCP Logo" style="width: 100%; height: 100%; object-fit: contain; background:#2f8a1f; border-radius: 12px; padding: 4px;" />
           </div>
           <div class="brand-title" id="sidebarBrandTitle">
             <h4>TrackSphere</h4>

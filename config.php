@@ -617,6 +617,27 @@ function ensureAssetReturnTable(PDO $pdo): void {
     } catch (PDOException $e) {
         // Ignore if the rename is not needed or the column already uses the new name.
     }
+
+    $extra = [
+        "employee_id VARCHAR(60) DEFAULT NULL",
+        "job_title VARCHAR(150) DEFAULT NULL",
+        "supervisor VARCHAR(200) DEFAULT NULL",
+        "return_reasons TEXT DEFAULT NULL",
+        "return_reason_other TEXT DEFAULT NULL",
+        "items LONGTEXT DEFAULT NULL",
+        "declaration_accepted TINYINT(1) NOT NULL DEFAULT 0",
+        "employee_signature VARCHAR(200) DEFAULT NULL",
+        "receiver_designation VARCHAR(200) DEFAULT NULL",
+        "receiver_department VARCHAR(200) DEFAULT NULL",
+        "date_received DATE DEFAULT NULL",
+    ];
+    foreach ($extra as $col) {
+        try {
+            $pdo->exec("ALTER TABLE `asset_return_forms` ADD COLUMN IF NOT EXISTS " . $col);
+        } catch (PDOException $e) {
+            // Column already exists on this server; nothing to do.
+        }
+    }
 }
 
 // ========== MONITORING SYSTEM FUNCTIONS ==========
@@ -792,33 +813,75 @@ function deleteTransmittalSlip(int $id): void {
     $stmt->execute([':id' => $id]);
 }
 
+/**
+ * Turns the posted form into table columns.
+ * `items` is a list of ['description','serial','asset_tag','condition','issued','remarks'].
+ * The first item is also copied into the legacy single-item columns so older views keep working.
+ */
+function assetReturnColumns(array $data): array
+{
+    $items = [];
+    foreach (($data['items'] ?? []) as $it) {
+        if (trim((string)($it['description'] ?? '')) === '') continue;
+        $items[] = [
+            'description' => trim((string)$it['description']),
+            'serial'      => trim((string)($it['serial'] ?? '')),
+            'asset_tag'   => trim((string)($it['asset_tag'] ?? '')),
+            'condition'   => trim((string)($it['condition'] ?? '')),
+            'issued'      => trim((string)($it['issued'] ?? '')),
+            'remarks'     => trim((string)($it['remarks'] ?? '')),
+        ];
+    }
+    $first = $items[0] ?? [];
+    $reasons = array_values(array_filter(array_map('trim', (array)($data['return_reasons'] ?? []))));
+    $otherReason = trim((string)($data['return_reason_other'] ?? ''));
+    $reasonText = implode(', ', array_map(fn($r) => $r === 'Other' && $otherReason !== '' ? 'Other: ' . $otherReason : $r, $reasons));
+
+    return [
+        'company'              => $data['company'] ?? null,
+        'return_date'          => $data['return_date'] ?? null,
+        'employee_name'        => $data['employee_name'] ?? null,
+        'employee_id'          => $data['employee_id'] ?? null,
+        'job_title'            => $data['job_title'] ?? null,
+        'supervisor'           => $data['supervisor'] ?? null,
+        'department_project'   => $data['department_project'] ?? null,
+        'asset_tag'            => $first['asset_tag'] ?? null,
+        'serial_number'        => $first['serial'] ?? null,
+        'item_description'     => $first['description'] ?? null,
+        'model'                => null,
+        'category'             => null,
+        'asset_condition'      => $first['condition'] ?? null,
+        'return_reason'        => $reasonText !== '' ? $reasonText : null,
+        'return_reasons'       => json_encode($reasons, JSON_UNESCAPED_UNICODE),
+        'return_reason_other'  => $otherReason !== '' ? $otherReason : null,
+        'items'                => json_encode($items, JSON_UNESCAPED_UNICODE),
+        'remarks'              => $data['remarks'] ?? null,
+        'returned_by'          => $data['employee_name'] ?? null,
+        'employee_signature'   => $data['employee_signature'] ?? null,
+        'declaration_accepted' => !empty($data['declaration_accepted']) ? 1 : 0,
+        'received_by'          => $data['received_by'] ?? null,
+        'receiver_designation' => $data['receiver_designation'] ?? null,
+        'receiver_department'  => $data['receiver_department'] ?? null,
+        'date_received'        => ($data['date_received'] ?? '') ?: null,
+    ];
+}
+
 function saveAssetReturnForm(array $data): int {
     $pdo = pdo();
-    $sql = "INSERT INTO asset_return_forms (company, return_date, employee_name, department_project, asset_tag, serial_number, item_description, model, category, asset_condition, return_reason, remarks, returned_by, received_by) VALUES (:company, :return_date, :employee_name, :department_project, :asset_tag, :serial_number, :item_description, :model, :category, :asset_condition, :return_reason, :remarks, :returned_by, :received_by)";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':company' => $data['company'] ?? null,
-        ':return_date' => $data['return_date'] ?? null,
-        ':employee_name' => $data['employee_name'] ?? null,
-        ':department_project' => $data['department_project'] ?? null,
-        ':asset_tag' => $data['asset_tag'] ?? null,
-        ':serial_number' => $data['serial_number'] ?? null,
-        ':item_description' => $data['item_description'] ?? null,
-        ':model' => $data['model'] ?? null,
-        ':category' => $data['category'] ?? null,
-        ':asset_condition' => $data['asset_condition'] ?? $data['condition'] ?? null,
-        ':return_reason' => $data['return_reason'] ?? null,
-        ':remarks' => $data['remarks'] ?? null,
-        ':returned_by' => $data['returned_by'] ?? null,
-        ':received_by' => $data['received_by'] ?? null,
-    ]);
+    $cols = assetReturnColumns($data);
+    $names = array_keys($cols);
+    $sql = 'INSERT INTO asset_return_forms (' . implode(', ', $names) . ') VALUES (:' . implode(', :', $names) . ')';
+    $params = [];
+    foreach ($cols as $k => $v) $params[':' . $k] = $v;
+    $pdo->prepare($sql)->execute($params);
     $returnId = (int)$pdo->lastInsertId();
+    $first = json_decode((string)$cols['items'], true)[0] ?? [];
     notifyEvent('New Asset Return', [
         'Employee'  => $data['employee_name'] ?? '',
-        'Item'      => $data['item_description'] ?? '',
-        'Asset tag' => $data['asset_tag'] ?? '',
-        'Condition' => $data['asset_condition'] ?? $data['condition'] ?? '',
-        'Reason'    => $data['return_reason'] ?? '',
+        'Item'      => $first['description'] ?? '',
+        'Asset tag' => $first['asset_tag'] ?? '',
+        'Condition' => $first['condition'] ?? '',
+        'Reason'    => $cols['return_reason'] ?? '',
         'Company'   => $data['company'] ?? '',
     ]);
     return $returnId;
@@ -826,7 +889,7 @@ function saveAssetReturnForm(array $data): int {
 
 function loadAssetReturnForm(int $id): ?array {
     $pdo = pdo();
-    $stmt = $pdo->prepare('SELECT id, company, return_date, employee_name, department_project, asset_tag, serial_number, item_description, model, category, asset_condition AS `condition`, return_reason, remarks, returned_by, received_by, created_at FROM asset_return_forms WHERE id = :id LIMIT 1');
+    $stmt = $pdo->prepare('SELECT * FROM asset_return_forms WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $id]);
     $form = $stmt->fetch();
     return $form === false ? null : $form;
@@ -834,25 +897,14 @@ function loadAssetReturnForm(int $id): ?array {
 
 function updateAssetReturnForm(int $id, array $data): void {
     $pdo = pdo();
-    $sql = 'UPDATE asset_return_forms SET company = :company, return_date = :return_date, employee_name = :employee_name, department_project = :department_project, asset_tag = :asset_tag, serial_number = :serial_number, item_description = :item_description, model = :model, category = :category, asset_condition = :asset_condition, return_reason = :return_reason, remarks = :remarks, returned_by = :returned_by, received_by = :received_by WHERE id = :id';
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':id' => $id,
-        ':company' => $data['company'] ?? null,
-        ':return_date' => $data['return_date'] ?? null,
-        ':employee_name' => $data['employee_name'] ?? null,
-        ':department_project' => $data['department_project'] ?? null,
-        ':asset_tag' => $data['asset_tag'] ?? null,
-        ':serial_number' => $data['serial_number'] ?? null,
-        ':item_description' => $data['item_description'] ?? null,
-        ':model' => $data['model'] ?? null,
-        ':category' => $data['category'] ?? null,
-        ':asset_condition' => $data['asset_condition'] ?? $data['condition'] ?? null,
-        ':return_reason' => $data['return_reason'] ?? null,
-        ':remarks' => $data['remarks'] ?? null,
-        ':returned_by' => $data['returned_by'] ?? null,
-        ':received_by' => $data['received_by'] ?? null,
-    ]);
+    $cols = assetReturnColumns($data);
+    $set = [];
+    $params = [':id' => $id];
+    foreach ($cols as $k => $v) {
+        $set[] = "$k = :$k";
+        $params[':' . $k] = $v;
+    }
+    $pdo->prepare('UPDATE asset_return_forms SET ' . implode(', ', $set) . ' WHERE id = :id')->execute($params);
 }
 
 function loadAssetReturnForms(): array {

@@ -38,11 +38,12 @@ $forms = loadAssetReturnForms();
 </head>
 <body>
 <div class="container">
+    <?php if (!empty($_GET['saved'])): ?><div class="msg-ok" style="background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.5);padding:12px 14px;border-radius:12px;margin-bottom:14px;">Asset return form #<?= (int)$_GET['saved'] ?> saved.</div><?php endif; ?>
     <div class="toolbar">
         <h1>Asset Return Submissions</h1>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="ghost-btn" id="themeToggle">☀️ Light mode</button>
-            <a href="index.php#asset-return">Back</a>
+            <a href="asset_return_form.php" class="btn">+ New asset return</a><a href="index.php#asset-return">Back</a>
         </div>
     </div>
     <?php if (empty($forms)): ?>
@@ -55,10 +56,10 @@ $forms = loadAssetReturnForms();
                     <tr>
                         <td><?= htmlspecialchars((string)($form['id'] ?? '')) ?></td>
                         <td><?= htmlspecialchars((string)($form['employee_name'] ?? '')) ?></td>
-                        <td><?= htmlspecialchars((string)($form['item_description'] ?? '')) ?></td>
+                        <td><?= htmlspecialchars((string)($form['item_description'] ?? '')) ?><?php $__n = count(json_decode((string)($form['items'] ?? ''), true) ?: []); if ($__n > 1): ?> <small>(+<?= $__n - 1 ?> more)</small><?php endif; ?></td>
                         <td><?= htmlspecialchars((string)($form['company'] ?? '')) ?></td>
                         <td><?= htmlspecialchars((string)($form['return_date'] ?? '')) ?></td>
-                        <td><div class="actions"><a class="btn" href="asset_return_view.php?id=<?= (int)$form['id'] ?>" target="_blank">View</a><a class="btn" href="asset_return_view.php?id=<?= (int)$form['id'] ?>" onclick="window.open(this.href);return false;">Print</a><a class="btn" href="index.php?asset_return_edit=<?= (int)$form['id'] ?>#asset-return">Edit</a><a class="btn btn-danger" href="?delete=<?= (int)$form['id'] ?>" onclick="return confirm('Delete this asset return form?');">Delete</a></div></td>
+                        <td><div class="actions"><a class="btn" href="asset_return_view.php?id=<?= (int)$form['id'] ?>" target="_blank">View</a><a class="btn" href="asset_return_view.php?id=<?= (int)$form['id'] ?>" onclick="window.open(this.href);return false;">Print</a><a class="btn" href="asset_return_form.php?id=<?= (int)$form['id'] ?>">Edit</a><a class="btn btn-danger" href="?delete=<?= (int)$form['id'] ?>" onclick="return confirm('Delete this asset return form?');">Delete</a></div></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
