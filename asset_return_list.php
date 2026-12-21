@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth.php';
+auth_require();
 
 if (isset($_GET['delete'])) {
     $deleteId = (int)$_GET['delete'];

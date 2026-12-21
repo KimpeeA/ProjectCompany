@@ -62,8 +62,8 @@ Navigate to: `http://localhost/Voltes_V/`
 
 #### 2. **Login Credentials**
 ```
-Username: IT
-Password: ItDEPT2026@!
+Username: Supwer_IT
+Password: MySuperPass1!
 ```
 
 #### 3. **Workflow**

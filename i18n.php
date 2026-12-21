@@ -8,6 +8,7 @@ const I18N_LANGUAGES = [
     'zh' => '中文 (Chinese)',
     'ko' => '한국어 (Korean)',
     'th' => 'ไทย (Thai)',
+    'de' => 'Deutsch (German)',
 ];
 
 const I18N_STRINGS = [
@@ -55,6 +56,30 @@ const I18N_STRINGS = [
         'nav_metrics' => 'ตัวชี้วัดแดชบอร์ด', 'nav_request_form' => 'แบบฟอร์มขอทรัพย์สิน', 'nav_request' => 'คำขอทรัพย์สิน',
         'nav_processed' => 'คำขอที่ดำเนินการแล้ว', 'nav_purchasing' => 'ใบสั่งซื้อ PO', 'nav_accounting' => 'บัญชี',
         'nav_returned' => 'ทรัพย์สินที่คืนแล้ว', 'nav_turnover' => 'การส่งมอบ', 'nav_itamm' => 'ITAMM', 'nav_logout' => 'ออกจากระบบ',
+    ],
+    'de' => [
+        'nav_dashboard' => 'Dashboard',
+        'nav_assets' => 'Assets',
+        'nav_maintenance' => 'Wartung',
+        'nav_reports' => 'Berichte',
+        'nav_accountability' => 'Verantwortung',
+        'nav_transmittal' => 'Begleitschein',
+        'nav_tickets' => 'Tickets',
+        'nav_account' => 'Konto',
+        'nav_it_accounts' => 'IT-Konten',
+        'nav_itarp' => 'ITARP',
+        'nav_security' => 'Sicherheitsstatus',
+        'nav_language' => 'Sprache',
+        'nav_metrics' => 'Dashboard-Kennzahlen',
+        'nav_request_form' => 'Anfrageformular für Assets',
+        'nav_request' => 'Asset-Anfrage',
+        'nav_processed' => 'Bearbeitete Anfragen',
+        'nav_purchasing' => 'Einkauf PO',
+        'nav_accounting' => 'Buchhaltung',
+        'nav_returned' => 'Zurückgegebene Assets',
+        'nav_turnover' => 'Übergabe',
+        'nav_itamm' => 'ITAMM',
+        'nav_logout' => 'Abmelden',
     ],
 ];
 

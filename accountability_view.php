@@ -84,7 +84,16 @@ $companyName = $companyProfile['name'];
         .form-table th, .form-table td { border:1px solid #111; padding:10px 12px; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word; text-align:center; }
         .form-table th { background:#f3f6e8; font-weight:700; }
         .form-table tbody tr td { min-height:38px; height:auto; }
-    </style>
+    
+        .print-bar .lang-select { background:#1e293b !important; color:#eaf4ff !important; border:1px solid #3b5b7a !important; min-width:140px; cursor:pointer; border-radius:999px; padding:10px 16px; font:700 14px Arial, sans-serif; }
+        .print-bar .print-theme-btn { background:#1e3a5f; color:#eaf4ff; border:1px solid #3b5b7a; }
+        [data-theme="light"] .print-bar .lang-select { background:#ffffff !important; color:#10233c !important; border-color:#b8d3ea !important; }
+        .print-bar .lang-select option { background:#1e293b; color:#eaf4ff; }
+        [data-theme="light"] .print-bar .lang-select option { background:#ffffff; color:#10233c; }
+        [data-theme="light"] .print-bar .print-theme-btn { background:#ffffff; color:#10233c; border-color:#b8d3ea; }
+        [data-theme="light"] body { background:#e9eef5 !important; }
+        @media print { body { background:#fff !important; } }
+</style>
 </head>
 <body>
     <div class="paper">
@@ -169,9 +178,27 @@ $companyName = $companyProfile['name'];
     </div>
 <div class="print-bar">
     <a class="print-back" href="accountability_list.php">← Back to list</a>
+    <button type="button" class="print-theme-btn" id="printThemeToggle">🌙 Dark mode</button>
     <?= i18n_selector() ?>
     <button type="button" class="print-go" onclick="window.print()">Print</button>
 </div>
 <?php require_once __DIR__ . '/i18n.php'; echo i18n_apply(); ?>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('printThemeToggle');
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
+    try { localStorage.setItem('app-theme', t); } catch (e) {}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem('app-theme') || 'dark'; } catch (e) {}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function () {
+    apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
 </body>
 </html>
